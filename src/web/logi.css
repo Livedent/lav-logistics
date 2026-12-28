@@ -1,0 +1,39 @@
+/* 라브 전자결재 · 물류 화면 (#/logi) v0.1 */
+.lg{padding:4px 2px 40px}
+.lg-head h2{margin:0 0 6px}
+.lg-head h2 small{font-size:13px;font-weight:400;color:#64748b;margin-left:6px}
+.lg-tabs{display:flex;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
+.lg-tabs a{padding:7px 14px;border-radius:999px;background:#f1f5f9;color:#334155;text-decoration:none;font-size:14px}
+.lg-tabs a.on{background:#2f5bea;color:#fff}
+.lg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.lg-card{background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.lg-card h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lg-card h3 small{font-weight:400;color:#64748b;font-size:12px}
+.lg-warn{border-color:#f59e0b;background:#fffbeb}
+.lg-batch{display:block;border:1px solid #e2e8f0;border-radius:10px;padding:9px 10px;margin-top:8px;color:inherit;text-decoration:none}
+.lg-batch:hover{border-color:#2f5bea}
+.lg-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.lg-row em{font-style:normal;color:#64748b}
+.lg-bar{height:6px;background:#e2e8f0;border-radius:3px;margin:7px 0;overflow:hidden}
+.lg-bar i{display:block;height:100%;background:#2f5bea}
+.lg-b{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;margin-left:4px}
+.lg-b.ok{background:#dcfce7;color:#166534}
+.lg-b.err{background:#fee2e2;color:#991b1b}
+.lg .err{color:#b91c1c;font-weight:700}
+.lg-mut{color:#64748b;font-size:13px}
+.lg-t{width:100%;border-collapse:collapse;font-size:13px}
+.lg-t th,.lg-t td{border-bottom:1px solid #e5e7eb;padding:6px 6px;text-align:left;vertical-align:top}
+.lg-t th{background:#f8fafc;font-weight:600}
+.lg-t tr.lg-done{opacity:.5}
+.lg-steps{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 12px;list-style:none;counter-reset:s}
+.lg-steps li{counter-increment:s;font-size:13px;padding:6px 10px;border-radius:8px;background:#f1f5f9;color:#475569}
+.lg-steps li::before{content:counter(s) ". "}
+.lg-steps li em{font-style:normal;font-size:11px;color:#94a3b8}
+.lg-steps li.done{background:#dcfce7;color:#166534}
+.lg-steps li.cur{background:#2f5bea;color:#fff}
+.lg-steps li.cur em{color:#dbeafe}
+.lg-form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:8px}
+.lg-form label{display:flex;flex-direction:column;font-size:12px;color:#475569;gap:3px}
+.lg-form input,.lg-form select{padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;min-width:150px}
+.lg-log{margin:0;padding-left:18px;font-size:12px;color:#475569}
+@media (max-width:640px){.lg-grid{grid-template-columns:1fr}.lg-form input,.lg-form select{min-width:0;width:100%}.lg-form label{width:100%}}
