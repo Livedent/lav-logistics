@@ -1,0 +1,26 @@
+/* 테스트 사이트에만 쓰는 스타일 (실장님 사이트에는 붙이지 않음) */
+:root{--testbar:30px}
+.testbar{position:fixed;top:0;left:0;right:0;height:var(--testbar);z-index:50;background:#111827;color:#fde68a;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body{padding-top:var(--testbar)}
+.shell{height:calc(100vh - var(--testbar))}
+.main{overflow:auto;padding:18px 22px}
+.side nav a.off{opacity:.45;cursor:default}
+.side .newb{display:inline-block;background:#fef3c7;color:#92400e;font-size:10px;padding:0 5px;border-radius:6px;margin-left:4px;font-weight:600}
+.tbox{margin-top:12px;border:1px dashed #cbd5e1;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:12px;background:#f8fafc}
+.tbox label{display:flex;flex-direction:column;gap:3px;color:#475569}
+.tbox select{padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px}
+.tbox .tl{display:flex;flex-direction:column;gap:3px}
+.tbox .tl a{color:var(--pri,#2f5bea)}
+.tbox .btn{display:flex;align-items:center;gap:6px;justify-content:flex-start}
+.tbox .btn em{margin-left:auto;font-style:normal;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:0 7px;font-size:11px}
+.tbox .ico{width:15px;height:15px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;transition:.2s;background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:100;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast.bad{background:#b91c1c}
+.lgx{max-width:640px}
+.nlist{max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.nlist>div{border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px}
+.nlist small{display:block;color:#64748b}
+.nlist pre{white-space:pre-wrap;margin:6px 0 0;font-family:inherit;font-size:12px;color:#334155}
+.glist{padding-left:20px;margin:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+@media (max-width:760px){.main{padding:12px}.shell{height:auto}.testbar{font-size:11px;justify-content:flex-start}.top{top:var(--testbar)!important}}
