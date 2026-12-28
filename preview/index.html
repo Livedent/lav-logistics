@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>물류 화면 미리보기 (가상 데이터)</title>
+<link rel="stylesheet" href="../src/web/logi.css">
+<style>
+  body{margin:0;font-family:'Malgun Gothic',sans-serif;background:#f5f7fb;color:#1f2937}
+  .top{background:#2f5bea;color:#fff;padding:10px 16px;font-weight:700}
+  .top small{font-weight:400;opacity:.85;margin-left:8px}
+  #main{max-width:1200px;margin:0 auto;padding:14px}
+  .btn{padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;font-size:13px}
+  .btn.pri{background:#2f5bea;color:#fff;border-color:#2f5bea}
+  .empty{text-align:center;color:#64748b;padding:30px}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;display:none}
+</style>
+</head>
+<body>
+<div class="top">라브 전자결재 · 물류 <small>미리보기: 가상 데이터, 서버 연결 없음</small></div>
+<div id="main"></div>
+<div id="toast"></div>
+<script src="../src/server/LogiCore.gs"></script>
+<script>
+// 서버(Logi.gs)를 흉내 내는 가짜 API. 계산은 실제 LogiCore 그대로.
+(function () {
+  const C = LogiCore;
+  const PM = { ec: [['TP-001','시린이 치약 100g','제품','','','','','Y'],['TB-001','초극세모 칫솔','제품','','','','','Y'],['MS-001','마우스 스프레이 17ml','제품','','','','','Y']],
+    ez: [['00101','시린이 치약'],['00102','초극세모 칫솔'],['00103','마우스 스프레이'],['00105','연결 안 된 상품']],
+    link: [['00101','TP-001'],['00102','TB-001'],['00103','MS-001']],
+    mt: [['M1','자사몰','P100','시린이 치약','','00101','','1'],['M2','자사몰','P200','치약1+칫솔2 세트','기본','00101','','1'],['M2','자사몰','P200','치약1+칫솔2 세트','기본','00102','','2'],['M3','쇼피','SP1','Spray','2pcs','00103','','2'],['M5','자사몰','P500','연결없음','','00105','','1']] };
+  const DB = { batch: [], hold: [], pick: [], ledger: [{ ec:'TP-001', name:'시린이 치약 100g', type:'IN', qty:40 },{ ec:'TB-001', name:'초극세모 칫솔', type:'IN', qty:10 },{ ec:'MS-001', name:'마우스 스프레이 17ml', type:'IN', qty:30 }], log: [] };
+  const day = new Date().toISOString().slice(0,10);
+  function upload(d) {
+    const idx = C.buildIndex(PM), ex = C.explode(d.rows, idx), v = C.pickVerify(ex.lines);
+    const no = d.ch.slice(0,2).toUpperCase() + '-' + Date.now().toString().slice(-6);
+    DB.batch.push({ no, ch: d.ch, day, title: d.title || d.ch, step: 2, orderLines: d.rows.length, outLines: ex.lines.length, holds: ex.holds.length, verify: v.ok ? 'OK' : 'NG', total: v.total });
+    ex.holds.forEach(h => DB.hold.push(Object.assign({ no, st: '대기', memo: '', by: '' }, h)));
+    v.pick.forEach(p => DB.pick.push(Object.assign({ no }, p)));
+    DB.log.push({ no, at: new Date().toISOString(), step: 'match', act: '계산 완료', by: '최성민', memo: '출고줄 ' + ex.lines.length + ' · 보류 ' + ex.holds.length });
+    return { no, outLines: ex.lines.length, holds: ex.holds.length, verify: v.ok ? 'OK' : 'NG', total: v.total };
+  }
+  const API = {
+    logiGet: () => { const stk = C.stock(DB.ledger); const act = DB.pick.filter(p => { const b = DB.batch.find(x => x.no === p.no); return b && b.step < 6; });
+      return { day, channels: C.CHANNELS, steps: C.STEPS, batches: DB.batch, openHolds: DB.hold.filter(h => h.st !== '처리').length, short: C.shortage(C.pickA(act.map(p => ({ ec: p.ec, ecName: p.name, qty: p.qty, orderNo: p.no }))), stk), edit: true, sheetUrl: '#' }; },
+    logiBatch: d => { const b = DB.batch.find(x => x.no === d.no); return { batch: b, steps: C.STEPS[b.ch], holds: DB.hold.filter(h => h.no === d.no), pick: DB.pick.filter(p => p.no === d.no), log: DB.log.filter(l => l.no === d.no).slice().reverse() }; },
+    logiUpload: upload,
+    logiStep: d => { const b = DB.batch.find(x => x.no === d.no); const ck = C.canAdvance(b.ch, b.step, b); if (!ck.ok) throw new Error(ck.why); DB.log.push({ no: b.no, at: new Date().toISOString(), step: C.STEPS[b.ch][b.step][0], act: '완료', by: '최성민', memo: d.memo }); b.step++; return { step: b.step }; },
+    logiHold: d => { DB.hold.filter(h => h.no === d.no && h.orderNo === d.orderNo && h.line === d.line).forEach(h => { h.st = '처리'; h.memo = d.memo; h.by = '최성민'; }); const b = DB.batch.find(x => x.no === d.no); b.holds = DB.hold.filter(h => h.no === d.no && h.st !== '처리').length; return { left: b.holds }; },
+    logiStock: () => { const stk = C.stock(DB.ledger); const nm = {}; DB.ledger.forEach(r => nm[r.ec] = r.name); return { rows: Object.keys(stk).sort().map(k => ({ ec: k, name: nm[k], qty: stk[k] })), recent: DB.ledger.slice().reverse().map(r => ({ at: day + 'T09:30', type: r.type, ec: r.ec, name: r.name, qty: r.qty, why: '기초재고', no: '', by: '최성민' })) }; },
+    logiLedgerAdd: d => { DB.ledger.push({ ec: d.ec, name: '', type: d.type === 'OPEN' ? 'IN' : d.type, qty: Number(d.qty) }); return { ok: true }; }
+  };
+  const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2500); };
+  window.LA = {
+    api: async (a, d) => API[a](d || {}),
+    run: async fn => { try { return await fn(); } catch (e) { toast(e.message); return null; } },
+    esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])),
+    toast, S: { boot: { logi: { edit: true } } }
+  };
+  // 예시 배치 2개 (자사몰: 보류 1건 / 쇼피: 정상)
+  upload({ ch: 'jasamol', title: '12/29 오전 발주', rows: [
+    { orderNo: '1001', line: '1', shop: '자사몰', sc: 'P100', opt: '', qty: '3' },
+    { orderNo: '1002', line: '1', shop: '자사몰', sc: 'P200', opt: '기본 (+1,000원)', qty: '2' },
+    { orderNo: '1003', line: '1', shop: '자사몰', sc: 'P500', sname: '연결없음 상품', opt: '', qty: '1' } ] });
+  upload({ ch: 'shopee', title: '12/29 쇼피', rows: [ { orderNo: 'SG01', line: '1', shop: '쇼피', sc: 'SP1', opt: '2pcs', qty: '5' } ] });
+  DB.batch[1].step = 4;
+})();
+</script>
+<script src="../src/web/logi.js"></script>
+<script>
+  function go() { const h = location.hash.replace(/^#\/?/, '').split('/'); if (h[0] !== 'logi') return location.replace('#/logi/today'); LogiUI.render(h[1]); }
+  window.addEventListener('hashchange', go); go();
+</script>
+</body>
+</html>
